@@ -1,0 +1,30 @@
+@startuml SequenceFrame
+title One rendered frame (game loop with fixed physics timestep)
+participant "WPF\nCompositionTarget" as WPF
+participant GameLoop
+participant MainWindow
+participant MainViewModel
+participant GameSession
+participant PlayingState
+participant GameWorld
+participant WorldRenderer
+
+WPF -> GameLoop : Rendering
+GameLoop -> MainWindow : Tick(elapsed)
+MainWindow -> MainViewModel : Tick(elapsed)
+MainViewModel -> GameSession : Advance(elapsed)
+GameSession -> PlayingState : Advance(session, elapsed)
+loop while accumulator >= 1/240 s
+  PlayingState -> GameWorld : Step(1/240)
+  GameWorld -> GameWorld : gravity + integrate (R9)\ncollisions / absorption (R3, R4)\nboundary (R10)\nremove dead orbs -> OrbRemoved
+  PlayingState -> GameSession : EvaluateOutcome() (R7, R8)
+  opt player won or lost
+    GameSession -> MainViewModel : StatusChanged
+    MainViewModel -> MainViewModel : show result screen
+  end
+end
+MainViewModel -> MainViewModel : refresh HUD (10 Hz)
+MainWindow -> MainWindow : Camera.Update, set RenderTransform
+MainWindow -> WorldRenderer : Render(zoom)
+WorldRenderer -> WorldRenderer : move/resize ellipses,\ncolour purple/red (R6)
+@enduml

@@ -1,0 +1,27 @@
+@startuml SequenceEject
+title Left click: eject mass (SPEC R12, R13)
+actor Player as User
+participant MainWindow
+participant Camera
+participant MainViewModel
+participant GameSession
+participant "PlayingState" as State
+participant EjectionSystem
+participant GameWorld
+participant WorldRenderer
+
+User -> MainWindow : MouseLeftButtonDown(screen point)
+MainWindow -> Camera : ScreenToWorld(point)
+Camera --> MainWindow : worldTarget
+MainWindow -> MainViewModel : TryEject(worldTarget)
+MainViewModel -> GameSession : Eject(worldTarget)
+GameSession -> State : Eject(session, target)
+note right of State : PausedState / WonState / LostState\nreturn false here
+State -> EjectionSystem : Eject(world, player, target)
+EjectionSystem -> EjectionSystem : player mass -= m_e\nplayer v' = (m v - m_e v_e)/(m - m_e)
+EjectionSystem -> GameWorld : Add(new EnemyOrb(isEjecta))
+GameWorld -> WorldRenderer : OrbAdded event
+WorldRenderer -> WorldRenderer : create Ellipse
+EjectionSystem --> State : ejecta
+State --> GameSession : true
+@enduml

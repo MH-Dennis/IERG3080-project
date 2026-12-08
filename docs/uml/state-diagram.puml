@@ -1,0 +1,18 @@
+@startuml StateDiagram
+title Game flow (MainViewModel screens + GameSession states)
+[*] --> Menu
+Menu --> Playing : Easy / Normal / Hard
+state "GameSession" as Session {
+  Playing --> Paused : P / Esc / Space\nor window loses focus
+  Paused --> Playing : Resume / P / Esc
+  Playing --> Won : player radius > WinRadius
+  Playing --> Lost : player completely absorbed
+}
+Paused --> Menu : Main menu
+Menu --> Playing : Continue (game in progress)
+Won --> Playing : Play again / Next difficulty
+Lost --> Playing : Play again
+Won --> Menu : Main menu
+Lost --> Menu : Main menu
+Playing --> Playing : R (restart)
+@enduml

@@ -1,0 +1,164 @@
+@startuml ClassDiagram
+' Render: https://www.plantuml.com/plantuml  or the "PlantUML" extension in VS Code / Visual Studio
+title Accretion - class diagram
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "Accretion.Core (model, no WPF)" {
+  package Orbs {
+    abstract class Orb <<template method>> {
+      +Id : int
+      +Position : Vec2
+      +Velocity : Vec2
+      +Radius : double
+      +Mass : double
+      +IsAlive : bool
+      +{abstract} Kind : OrbKind
+      +IsStatic : bool <<hook>>
+      +Absorb(mass, sourceVelocity)
+      +Integrate(dt, acceleration)
+      +SetRadius(r)
+      +Destroy()
+    }
+    class PlayerOrb
+    class EnemyOrb {
+      +IsEjecta : bool
+    }
+    class SunOrb {
+      +IsStatic = true
+    }
+    class ThreatEvaluator <<static>> {
+      +Evaluate(enemy, player) : Threat
+    }
+    Orb <|-- PlayerOrb
+    Orb <|-- EnemyOrb
+    Orb <|-- SunOrb
+  }
+
+  package Physics {
+    interface IForceField <<strategy>> {
+      +AccelerationOn(orb) : Vec2
+    }
+    interface ICollisionResolver <<strategy>> {
+      +Resolve(a, b) : bool
+    }
+    interface IBoundary <<strategy>> {
+      +Constrain(orb)
+    }
+    class SunGravityField {
+      +GravitationalParameter : double
+    }
+    class AreaConservingAbsorption
+    class AbsorbingCircularBoundary {
+      +Center : Vec2
+      +Radius : double
+    }
+    class EjectionSystem {
+      +MassFraction : double
+      +EjectSpeed : double
+      +Eject(world, player, target) : EnemyOrb
+    }
+    class OrbitalMechanics <<static>> {
+      +CircularSpeed(gm, r)
+      +CircularOrbitState(...)
+    }
+    IForceField <|.. SunGravityField
+    ICollisionResolver <|.. AreaConservingAbsorption
+    IBoundary <|.. AbsorbingCircularBoundary
+    SunGravityField --> SunOrb
+  }
+
+  class GameWorld <<subject>> {
+    +Orbs : IReadOnlyList<Orb>
+    +Player : PlayerOrb
+    +Sun : SunOrb
+    +UniverseRadius : double
+    +OrbAdded : event
+    +OrbRemoved : event
+    +Add(orb)
+    +Step(dt)
+  }
+  GameWorld o-- "*" Orb
+  GameWorld o-- "*" IForceField
+  GameWorld --> ICollisionResolver
+  GameWorld --> IBoundary
+
+  package Stages {
+    class StageDefinition <<record>>
+    class StageFactory <<factory>> {
+      +Create(difficulty) : StageDefinition
+    }
+    class OrbFactory <<factory>>
+    class WorldBuilder <<builder>> {
+      +Build(stage, random) : GameWorld
+    }
+    StageFactory ..> StageDefinition : creates
+    WorldBuilder ..> OrbFactory
+    WorldBuilder ..> GameWorld : creates
+    OrbFactory ..> OrbitalMechanics
+  }
+
+  package Game {
+    class GameSession <<context>> {
+      +Status : GameStatus
+      +Progress : double
+      +StatusChanged : event
+      +Advance(realSeconds)
+      +TogglePause()
+      +Eject(target) : bool
+    }
+    interface IGameState <<state>> {
+      +Advance(session, dt)
+      +TogglePause(session)
+      +Eject(session, target) : bool
+    }
+    abstract class GameStateBase
+    class PlayingState <<singleton>>
+    class PausedState <<singleton>>
+    class WonState <<singleton>>
+    class LostState <<singleton>>
+    IGameState <|.. GameStateBase
+    GameStateBase <|-- PlayingState
+    GameStateBase <|-- PausedState
+    GameStateBase <|-- WonState
+    GameStateBase <|-- LostState
+    GameSession --> IGameState : current
+    GameSession *-- GameWorld
+    GameSession *-- EjectionSystem
+    GameSession --> StageDefinition
+  }
+}
+
+package "Accretion.Wpf (view + view model)" {
+  class MainWindow <<view>>
+  class MainViewModel <<view model>> {
+    +Screen : GameScreen
+    +StartCommand : ICommand
+    +RestartCommand : ICommand
+    +Tick(dt)
+    +TryEject(target)
+  }
+  abstract class ViewModelBase <<observable>>
+  class RelayCommand <<command>>
+  class GameLoop
+  class Camera {
+    +Zoom : double
+    +ZoomAt(...)
+    +ScreenToWorld(...)
+  }
+  class WorldRenderer <<observer>>
+  class OrbPalette <<flyweight>>
+
+  ViewModelBase <|-- MainViewModel
+  MainViewModel o-- RelayCommand
+  MainViewModel --> GameSession
+  MainWindow --> MainViewModel : DataContext
+  MainWindow *-- GameLoop
+  MainWindow *-- Camera
+  MainWindow *-- WorldRenderer
+  WorldRenderer ..> GameWorld : subscribes to events
+  WorldRenderer ..> OrbPalette
+  OrbPalette ..> ThreatEvaluator
+}
+@enduml
