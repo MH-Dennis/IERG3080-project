@@ -36,7 +36,7 @@ Write it in Word or Google Docs (export → PDF), or LaTeX on Overleaf. **The sp
 |---|---|---|
 | 1. Introduction | 0.25 | The game, the scope (what the spec requires, what was deliberately left out: R15) |
 | 2. System structure: **class design** | 1.25 | Class diagram (`docs/uml/class-diagram.puml`). The three-layer split: Core model / WPF view model / view |
-| 3. **Class reuse** | 0.5 | `Accretion.Core` has no WPF dependency and is reused unchanged by the UI, the unit tests and the balance-testing bot. The `Orb` hierarchy and the Strategy interfaces let new physics rules be added without editing `GameWorld` |
+| 3. **Class reuse** | 0.5 | `Accretion.Core` has no WPF dependency and is reused unchanged by the UI and the unit tests. The `Orb` hierarchy and the Strategy interfaces let new physics rules be added without editing `GameWorld` |
 | 4. **Software patterns** | 1 | The pattern table in [SPEC_MAPPING.md](SPEC_MAPPING.md#design-patterns-used). For the 3–4 most important (State, Strategy, Observer, MVVM), add one sentence each on *why*, plus the state diagram and one sequence diagram |
 | 5. Physics model | 0.5 | The formulae (gravity, circular orbit, momentum on absorption and ejection) and the fixed 240 Hz timestep with semi-implicit Euler |
 | 6. **Testing plan** | 0.75 | See below |
@@ -46,7 +46,7 @@ Write it in Word or Google Docs (export → PDF), or LaTeX on Overleaf. **The sp
 
 **Testing plan: what to describe**
 * **Unit tests** (automated, xUnit, `dotnet test` or Visual Studio *Test Explorer*): 35 tests grouped by spec rule. Examples: mass and momentum conserved in absorption and ejection, the sun never moves, an orbit stays within 0.5% of its radius for a full period, the boundary absorbs, win/lose transitions, paused games ignore input, and generated stages never overlap and contain enough mass to win. Present them as a table: *test → requirement → expected result → pass*.
-* **Simulation / balance testing**: a scripted bot played 20 seeded games per difficulty. It showed that thrust was too expensive and that retrograde orbits wiped out the food. This led to retuning (1% mass per click at 550 units/s, fewer retrograde orbs).
+* **Balance play-testing**: play each difficulty several times and record the results (win/lose, time, cause of death). Only report games your group actually played.
 * **Manual acceptance tests**: a checklist your group runs before each sprint review. For example: zoom limits, pause on focus loss, resizing the window, restart from every screen, winning and losing on each difficulty, running the standalone exe on a PC without the .NET SDK (ERB1004).
 * Optional: code coverage (`dotnet test --collect:"XPlat Code Coverage"`; the coverlet package is already referenced).
 
@@ -55,7 +55,7 @@ Write it in Word or Google Docs (export → PDF), or LaTeX on Overleaf. **The sp
 * Gradual absorption that conserves area: deriving `r' = (d − √(2S − d²)) / 2`.
 * WPF rendering performance: shared frozen brushes, one `RenderTransform` for the camera instead of recomputing screen positions.
 * Keeping the model testable: no WPF types in the engine (custom `Vec2`), and events instead of direct UI calls.
-* Game balance found through automated simulation (see above).
+* Game balance: firing 1% of the mass at 550 units/s gives almost the same push as 2.5% at 220 units/s, but costs far less mass per click.
 * Deployment to lab PCs: a self-contained single-file publish.
 
 **UML diagrams ("proper modelling language", 5%)**

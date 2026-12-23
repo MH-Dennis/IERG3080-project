@@ -29,7 +29,7 @@ Links below are relative to the repository root.
 | Grading item | Where |
 |---|---|
 | Fulfilling requirements (5%) | The table above, plus the unit tests in [tests/Accretion.Tests](../tests/Accretion.Tests). Each test class names the `[SPEC-Rn]` it covers |
-| Design goodness: reuse and patterns (10%) | Pattern table below. The engine (`Accretion.Core`) has **no WPF dependency** and is reused unchanged by the UI, the unit tests and a balancing bot |
+| Design goodness: reuse and patterns (10%) | Pattern table below. The engine (`Accretion.Core`) has **no WPF dependency** and is reused unchanged by the UI and the unit tests |
 | Releasable: user-friendliness and robustness (5%) | Menu with difficulty choice and a how-to-play box, HUD with a progress bar and colour legend, pause/resume, restart, win/lose screens, auto-pause when the window loses focus ([MainWindow.xaml](../src/Accretion.Wpf/MainWindow.xaml), [MainViewModel.cs](../src/Accretion.Wpf/ViewModels/MainViewModel.cs)). Global crash handler with a log file ([App.xaml.cs:19](../src/Accretion.Wpf/App.xaml.cs#L19)). Fixed timestep with a frame-time cap so lag cannot break physics ([PlayingState.cs](../src/Accretion.Core/Game/States/PlayingState.cs)). The generated layout keeps the opening fair ([WorldBuilder.cs:82](../src/Accretion.Core/Stages/WorldBuilder.cs#L82)) |
 | Runs on the ERB1004 machines | Self-contained single-file publish ([Accretion.Wpf.csproj](../src/Accretion.Wpf/Accretion.Wpf.csproj), [build-release.ps1](../build-release.ps1)). No .NET install needed |
 | Modelling language (5%) | UML sources in [docs/uml](uml) (class, sequence and state diagrams) |

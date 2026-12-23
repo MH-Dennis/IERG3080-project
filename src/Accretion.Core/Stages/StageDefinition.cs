@@ -52,7 +52,7 @@ public sealed record StageDefinition
 
     // --- Propulsion --------------------------------------------------------------------
     // Velocity change per click ≈ EjectMassFraction × EjectSpeed (≈ 5.5 units/s), costing 1% of the
-    // player's mass. Balanced with an automated bot: cheaper, faster ejecta make chasing food pay off.
+    // player's mass. Small, fast ejecta give the same push for less mass, so chasing food pays off.
     public double EjectMassFraction { get; init; } = 0.01;
 
     public double EjectSpeed { get; init; } = 550;
