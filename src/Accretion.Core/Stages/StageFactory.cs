@@ -27,10 +27,11 @@ public static class StageFactory
         {
             Name = "Gravity Well (Hard)",
             Difficulty = Difficulty.Hard,
-            EnemyCount = 40,
-            EnemyMaxRadius = 48,
-            RetrogradeFraction = 0.15,
-            WinRadius = 55,
+            EnemyCount = 45,
+            EnemyMaxRadius = 35,
+            RetrogradeFraction = 0.10,
+            PlayerRadius = 24,
+            WinRadius = 49,
         },
         _ => throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, null),
     };
